@@ -50,6 +50,9 @@ src/
     mmdarchive/
       mmdarchive.downloader.js      mmda.booru.org 3D MMD models & post scraping
       mmdarchive.types.js           Gelbooru parsers, tstorage agent, cookie loaders
+    hoyolab/
+      hoyolab.downloader.js         hoyolab.com creator collections, posts, Google Drive
+      hoyolab.types.js              BBS API clients, GDrive folder & file parsers
     _template/template.downloader.js   copy this to scaffold a new module
   shared/
     utils.js                        print/banner/sleep/jitter/retry/saveToJson/sanitizeName/base64ToHex

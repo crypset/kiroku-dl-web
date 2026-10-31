@@ -81,6 +81,23 @@
       "url": "https://mmda.booru.org/index.php?page=post&s=view&id=2128",
       "group": "mmd",
       "skipDownloaded": true
+    },
+    {
+      "name": "hoyolab-hsr-wallpapers",
+      "url": "https://www.hoyolab.com/creatorCollection/10063152",
+      "group": "hoyolab",
+      "skipDownloaded": true,
+      "options": {
+        "maxPages": 2,
+        "downloadNativeImages": true,
+        "downloadGoogleDrive": true
+      }
+    },
+    {
+      "name": "hoyolab-single-post",
+      "url": "https://www.hoyolab.com/article/43803428",
+      "group": "hoyolab",
+      "skipDownloaded": true
     }
   ]
 }
