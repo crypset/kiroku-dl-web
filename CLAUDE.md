@@ -53,6 +53,9 @@ src/
     hoyolab/
       hoyolab.downloader.js         hoyolab.com creator collections, posts, Google Drive
       hoyolab.types.js              BBS API clients, GDrive folder & file parsers
+    fandom/
+      fandom.downloader.js          *.fandom.com MediaWiki categories, files & artwork
+      fandom.types.js               MediaWiki API client, batch imageinfo, CDN helpers
     _template/template.downloader.js   copy this to scaffold a new module
   shared/
     utils.js                        print/banner/sleep/jitter/retry/saveToJson/sanitizeName/base64ToHex

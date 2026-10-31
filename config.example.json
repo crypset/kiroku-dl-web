@@ -98,6 +98,22 @@
       "url": "https://www.hoyolab.com/article/43803428",
       "group": "hoyolab",
       "skipDownloaded": true
+    },
+    {
+      "name": "hsr-fandom-official-media",
+      "url": "https://honkai-star-rail.fandom.com/wiki/Category:Official_Media",
+      "group": "fandom",
+      "skipDownloaded": true,
+      "options": {
+        "maxPages": 3,
+        "pageSize": 30
+      }
+    },
+    {
+      "name": "hsr-fandom-single-file",
+      "url": "https://honkai-star-rail.fandom.com/wiki/File:1_Million_Weibo_Followers_Artwork.png",
+      "group": "fandom",
+      "skipDownloaded": true
     }
   ]
 }
