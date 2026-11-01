@@ -114,6 +114,27 @@
       "url": "https://honkai-star-rail.fandom.com/wiki/File:1_Million_Weibo_Followers_Artwork.png",
       "group": "fandom",
       "skipDownloaded": true
+    },
+    {
+      "name": "gachok-panno-garbuz",
+      "url": "https://gachok.work/inshi/panno-garbuz/",
+      "group": "crafts",
+      "skipDownloaded": true,
+      "options": {
+        "downloadPdf": true,
+        "downloadImages": true,
+        "saveMarkdown": true
+      }
+    },
+    {
+      "name": "gachok-category-inshi",
+      "url": "https://gachok.work/inshi/",
+      "group": "crafts",
+      "skipDownloaded": true,
+      "options": {
+        "maxPages": 2,
+        "pageSize": 20
+      }
     }
   ]
 }

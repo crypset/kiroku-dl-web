@@ -9,3 +9,4 @@ import "./nikkedb/nikkedb.downloader.js";
 import "./mmdarchive/mmdarchive.downloader.js";
 import "./hoyolab/hoyolab.downloader.js";
 import "./fandom/fandom.downloader.js";
+import "./gachok/gachok.downloader.js";

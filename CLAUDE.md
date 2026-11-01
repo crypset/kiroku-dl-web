@@ -56,6 +56,9 @@ src/
     fandom/
       fandom.downloader.js          *.fandom.com MediaWiki categories, files & artwork
       fandom.types.js               MediaWiki API client, batch imageinfo, CDN helpers
+    gachok/
+      gachok.downloader.js          gachok.work crochet patterns, schemes, PDFs & markdown
+      gachok.types.js               WordPress REST API parsers, HTML to markdown, media dedup
     _template/template.downloader.js   copy this to scaffold a new module
   shared/
     utils.js                        print/banner/sleep/jitter/retry/saveToJson/sanitizeName/base64ToHex
