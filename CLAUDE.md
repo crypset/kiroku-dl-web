@@ -59,6 +59,27 @@ src/
     gachok/
       gachok.downloader.js          gachok.work crochet patterns, schemes, PDFs & markdown
       gachok.types.js               WordPress REST API parsers, HTML to markdown, media dedup
+    kemono/
+      kemono.downloader.js          kemono.cr / kemono.su posts, creators, archives, GDrive
+      kemono.types.js               SPA endpoints, DDoS-guard headers, comment links parser
+    sefan/
+      sefan.downloader.js           sefan.ru retro J2ME games, anti-bot challenge bypass, multi-resolution
+      sefan.types.js                session cookie jar, captcha solver, JAR/JAD resolvers
+    series40/
+      series40.downloader.js        series40.kiev.ua J2ME games & DLE antileech bypass
+      series40.types.js             antileech sequence parser, animated gif extractors
+    gamesmob/
+      gamesmob.downloader.js        gamesmob.ru WordPress Download Monitor J2ME downloader
+      gamesmob.types.js             resolution extractors, download redirect handler
+    setom/
+      setom.downloader.js           se.tom.ru J2ME games, DLE downloads & Windows-1251 decoding
+      setom.types.js                Windows-1251 buffer decoder, DLE attachment parser
+    zerochan/
+      zerochan.downloader.js        zerochan.net anime artwork & official JSON API integration, anti-bot challenge bypass
+      zerochan.types.js             official API query params (p, l, s, t, d, c, strict), User-Agent builder, JSON extractor
+    npcjail/
+      npcjail.downloader.js         npc-jail.pages.dev manga reader, jukebox music, story & illustrations
+      npcjail.types.js              manga sequential ordering, jukebox audio CDN, story manifest parsers
     _template/template.downloader.js   copy this to scaffold a new module
   shared/
     utils.js                        print/banner/sleep/jitter/retry/saveToJson/sanitizeName/base64ToHex

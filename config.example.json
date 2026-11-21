@@ -1,6 +1,10 @@
 {
   "app": {
-    "downloadDir": "downloads"
+    "downloadDir": "downloads",
+    "mega": {
+      "email": "",
+      "password": ""
+    }
   },
   "download": {
     "delay": 4000,
@@ -134,6 +138,196 @@
       "options": {
         "maxPages": 2,
         "pageSize": 20
+      }
+    },
+    {
+      "name": "kemono-keqing-search",
+      "url": "https://kemono.cr/posts?o=1000&q=keqing",
+      "group": "kemono",
+      "skipDownloaded": true,
+      "options": {
+        "maxPages": 2,
+        "downloadAttachments": true,
+        "downloadImages": true,
+        "downloadGoogleDrive": true,
+        "downloadMega": true,
+        "fetchComments": true
+      }
+    },
+    {
+      "name": "kemono-creator-linsik7",
+      "url": "https://kemono.cr/patreon/user/135142644",
+      "group": "kemono",
+      "skipDownloaded": true,
+      "options": {
+        "maxPages": 3
+      }
+    },
+    {
+      "name": "kemono-single-fanbox",
+      "url": "https://kemono.cr/fanbox/user/21971914/post/10838687",
+      "group": "kemono",
+      "skipDownloaded": true
+    },
+    {
+      "name": "sefan-single-game",
+      "url": "https://sefan.ru/loads/my.php?id=19904&style=2&lan=en",
+      "group": "j2me",
+      "skipDownloaded": true,
+      "options": {
+        "downloadAllResolutions": true,
+        "downloadJad": true,
+        "downloadScreenshot": true
+      }
+    },
+    {
+      "name": "sefan-search-creed",
+      "url": "https://sefan.ru/loads/search.php?search=creed&style=2&lan=en",
+      "group": "j2me",
+      "skipDownloaded": true,
+      "options": {
+        "maxPages": 2
+      }
+    },
+    {
+      "name": "series40-single-game",
+      "url": "https://series40.kiev.ua/java_games/brodilki/16276-crazy-boy-zhang-feizhi-was-born-china.html",
+      "group": "j2me",
+      "skipDownloaded": true,
+      "options": {
+        "downloadImages": true,
+        "saveMarkdown": true
+      }
+    },
+    {
+      "name": "series40-category-brodilki",
+      "url": "https://series40.kiev.ua/java_games/brodilki/",
+      "group": "j2me",
+      "skipDownloaded": true,
+      "options": {
+        "maxPages": 2
+      }
+    },
+    {
+      "name": "gamesmob-single-game",
+      "url": "https://gamesmob.ru/moya-zheleznaya-doroga-2-my-model-train-gold/",
+      "group": "j2me",
+      "skipDownloaded": true,
+      "options": {
+        "downloadScreenshots": true,
+        "saveMarkdown": true
+      }
+    },
+    {
+      "name": "gamesmob-category-logicheskie",
+      "url": "https://gamesmob.ru/category/logicheskie/",
+      "group": "j2me",
+      "skipDownloaded": true,
+      "options": {
+        "maxPages": 2
+      }
+    },
+    {
+      "name": "setom-single-game",
+      "url": "http://se.tom.ru/java-games/6090-qianlong.html",
+      "group": "j2me",
+      "skipDownloaded": true,
+      "options": {
+        "downloadScreenshots": true,
+        "saveMarkdown": true
+      }
+    },
+    {
+      "name": "setom-category",
+      "url": "http://se.tom.ru/java-games/",
+      "group": "j2me",
+      "skipDownloaded": true,
+      "options": {
+        "maxPages": 2
+      }
+    },
+    {
+      "name": "zerochan-single-image",
+      "url": "https://www.zerochan.net/3935619",
+      "group": "zerochan",
+      "skipDownloaded": true,
+      "options": {
+        "username": "your_zerochan_username",
+        "strictFull": false,
+        "saveMetadata": true
+      }
+    },
+    {
+      "name": "zerochan-tag-keqing",
+      "url": "https://www.zerochan.net/Keqing?s=fav",
+      "group": "zerochan",
+      "skipDownloaded": true,
+      "options": {
+        "username": "your_zerochan_username",
+        "maxPages": 2,
+        "pageSize": 50,
+        "strictFull": false,
+        "saveMetadata": true
+      }
+    },
+    {
+      "name": "zerochan-search",
+      "url": "https://www.zerochan.net/search?q=keqing",
+      "group": "zerochan",
+      "skipDownloaded": true,
+      "options": {
+        "username": "your_zerochan_username",
+        "maxPages": 2
+      }
+    },
+    {
+      "name": "npcjail-manga-single",
+      "url": "https://npc-jail.pages.dev/nikke/tools/manga/the-old-mans-request-en",
+      "group": "nikke",
+      "skipDownloaded": true,
+      "options": {
+        "saveMetadata": true,
+        "numbering": true
+      }
+    },
+    {
+      "name": "npcjail-manga-all",
+      "url": "https://npc-jail.pages.dev/nikke/tools/manga",
+      "group": "nikke",
+      "skipDownloaded": true,
+      "options": {
+        "lang": "en",
+        "saveMetadata": true,
+        "numbering": true
+      }
+    },
+    {
+      "name": "npcjail-story-gallery",
+      "url": "https://npc-jail.pages.dev/gallery/story?folder=777",
+      "group": "nikke",
+      "skipDownloaded": true,
+      "options": {
+        "saveMetadata": true,
+        "numbering": true
+      }
+    },
+    {
+      "name": "npcjail-jukebox-album",
+      "url": "https://npc-jail.pages.dev/jukebox?theme=898",
+      "group": "nikke",
+      "skipDownloaded": true,
+      "options": {
+        "saveMetadata": true
+      }
+    },
+    {
+      "name": "npcjail-illustrations",
+      "url": "https://npc-jail.pages.dev/gallery?character=sky",
+      "group": "nikke",
+      "skipDownloaded": true,
+      "options": {
+        "limit": 10,
+        "saveMetadata": true
       }
     }
   ]

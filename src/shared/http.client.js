@@ -1,3 +1,5 @@
+import http from "http";
+import https from "https";
 import axios from "axios";
 import { createHash } from "crypto";
 import { createWriteStream } from "fs";
@@ -45,9 +47,12 @@ export class HttpError extends Error {
  * @returns {import("axios").AxiosInstance}
  */
 export function createHttpClient({ userAgent, timeout, headers } = {}) {
+  const resolvedTimeout = timeout ?? DEFAULT_TIMEOUT;
   return axios.create({
-    timeout: timeout ?? DEFAULT_TIMEOUT,
+    timeout: resolvedTimeout,
     maxRedirects: 5,
+    httpAgent: new http.Agent({ keepAlive: true, timeout: resolvedTimeout }),
+    httpsAgent: new https.Agent({ keepAlive: true, timeout: resolvedTimeout, rejectUnauthorized: false }),
     headers: {
       "user-agent": userAgent ?? DEFAULT_USER_AGENT,
       accept: "*/*",

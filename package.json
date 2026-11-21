@@ -1,6 +1,6 @@
 {
   "name": "kiroku-dl-web",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "",
   "main": "src/index.js",
   "type": "module",
@@ -16,7 +16,17 @@
   "keywords": [
     "kiroku",
     "downloader",
-    "db.bepis.moe"
+    "db.bepis.moe",
+    "nikke",
+    "nikkedb",
+    "kemono",
+    "fandom",
+    "gachok",
+    "sefan",
+    "series40",
+    "gamesmob",
+    "setom",
+    "j2me"
   ],
   "author": "Seth The White (crypset)",
   "license": "GPL-3.0-only",
@@ -24,6 +34,7 @@
     "axios": "^1.19.0",
     "chalk": "^6.0.0",
     "gradient-string": "^3.0.0",
+    "megajs": "^1.3.10",
     "sequelize": "^6.37.8",
     "sqlite3": "^6.0.1"
   }
