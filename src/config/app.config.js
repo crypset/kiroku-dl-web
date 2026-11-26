@@ -25,6 +25,8 @@ export const DEFAULTS = {
     pageDelay: 4000,
     searchDelay: 6000,
     maxConcurrent: 1,
+    maxConcurrentServices: 1,
+    maxConcurrentPerService: 1,
     skipErrors: true,
     skipDownloaded: true,
     useDatabase: true,

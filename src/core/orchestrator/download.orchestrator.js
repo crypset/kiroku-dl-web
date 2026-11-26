@@ -21,26 +21,157 @@ export class DownloadOrchestrator {
     this.signal = signal ?? new AbortController().signal;
   }
 
+  /**
+   * Resolves a normalized service identifier for a search (e.g. "kemono", "coomer", "zerochan").
+   * Used by the orchestrator to balance concurrency across different external services.
+   * @param {object} searchConfig
+   * @returns {string}
+   */
+  getServiceKey(searchConfig) {
+    if (!searchConfig) return "unknown";
+    if (searchConfig.service && typeof searchConfig.service === "string") {
+      return searchConfig.service.toLowerCase();
+    }
+    if (!searchConfig.url) return searchConfig.name || "unknown";
+
+    try {
+      const parsed = new URL(searchConfig.url);
+      const host = parsed.hostname.toLowerCase().replace(/^www\./, "");
+
+      if (/(?:^|\.)(kemono|coomer|pawchive)\.[a-z0-9\-]+$/i.test(host)) {
+        if (/coomer/i.test(host)) return "coomer";
+        if (/pawchive/i.test(host)) return "pawchive";
+        return "kemono";
+      }
+      if (host.includes("zerochan.net")) return "zerochan";
+      if (host.includes("npc-jail.pages.dev")) return "npcjail";
+      if (host.includes("nikke-db.pages.dev")) return "nikkedb";
+      if (host.includes("nikke-en.com")) return "nikke";
+      if (host.includes("bepis.moe")) return "bepisdb";
+      if (host.includes("mmda.booru.org")) return "mmdarchive";
+      if (host.includes("hoyolab.com")) return "hoyolab";
+      if (host.includes("sefan.ru")) return "sefan";
+      if (host.includes("series40.kiev.ua")) return "series40";
+      if (host.includes("gamesmob.ru")) return "gamesmob";
+      if (host.includes("se.tom.ru")) return "setom";
+      if (host.includes("gachok.com.ua")) return "gachok";
+      if (host.includes("fandom.com")) return "fandom";
+
+      return host;
+    } catch {
+      return searchConfig.name || "unknown";
+    }
+  }
+
   async run() {
     await ensureDir(this.config.app?.downloadDir ?? "downloads");
 
-    for (const searchConfig of this.searches) {
-      if (this.signal.aborted) break;
+    const maxConcurrentServices = Math.max(
+      1,
+      this.downloadConfig.maxConcurrentServices ??
+        this.downloadConfig.maxConcurrentSearches ??
+        1,
+    );
+    const maxConcurrentPerService = Math.max(
+      1,
+      this.downloadConfig.maxConcurrentPerService ?? 1,
+    );
 
-      try {
-        await this._runSearch(searchConfig);
-      } catch (err) {
-        // Last line of defence. Everything below reports its own failures and
-        // keeps going, so reaching this means a module threw somewhere the
-        // loop didn't anticipate - one broken source still must not stop the
-        // others.
-        print(`Search "${searchConfig.name}" failed: ${err.message}`, "error");
-        if (!this.downloadConfig.skipErrors) throw err;
+    // Sequential run if concurrency is 1
+    if (maxConcurrentServices === 1) {
+      for (const searchConfig of this.searches) {
+        if (this.signal.aborted) break;
+
+        try {
+          await this._runSearch(searchConfig);
+        } catch (err) {
+          // Last line of defence. Everything below reports its own failures and
+          // keeps going, so reaching this means a module threw somewhere the
+          // loop didn't anticipate - one broken source still must not stop the
+          // others.
+          print(`Search "${searchConfig.name}" failed: ${err.message}`, "error");
+          if (!this.downloadConfig.skipErrors) throw err;
+        }
+
+        if (!this.signal.aborted && this.downloadConfig.searchDelay) {
+          await sleep(this.downloadConfig.searchDelay);
+        }
+      }
+      return;
+    }
+
+    // Parallel multi-service queue
+    print(
+      `Starting orchestrator with max ${maxConcurrentServices} concurrent services (max ${maxConcurrentPerService} per service)`,
+      "system",
+    );
+
+    const pending = [...this.searches];
+    const activeServices = new Map();
+    const inFlightPromises = new Set();
+
+    const getNextEligibleIndex = () => {
+      for (let i = 0; i < pending.length; i++) {
+        const s = pending[i];
+        const key = this.getServiceKey(s);
+        const running = activeServices.get(key) || 0;
+        if (running < maxConcurrentPerService) {
+          return i;
+        }
+      }
+      return -1;
+    };
+
+    while ((pending.length > 0 || inFlightPromises.size > 0) && !this.signal.aborted) {
+      // Spawn new tasks while we have capacity and eligible searches
+      while (
+        inFlightPromises.size < maxConcurrentServices &&
+        pending.length > 0 &&
+        !this.signal.aborted
+      ) {
+        const nextIdx = getNextEligibleIndex();
+        if (nextIdx === -1) {
+          // All pending searches belong to services currently at max capacity
+          break;
+        }
+
+        const [searchConfig] = pending.splice(nextIdx, 1);
+        const serviceKey = this.getServiceKey(searchConfig);
+        activeServices.set(serviceKey, (activeServices.get(serviceKey) || 0) + 1);
+
+        const promise = (async () => {
+          try {
+            await this._runSearch(searchConfig);
+          } catch (err) {
+            print(`Search "${searchConfig.name}" failed: ${err.message}`, "error");
+            if (!this.downloadConfig.skipErrors) throw err;
+          } finally {
+            if (!this.signal.aborted && this.downloadConfig.searchDelay) {
+              await sleep(this.downloadConfig.searchDelay);
+            }
+            const count = (activeServices.get(serviceKey) || 1) - 1;
+            if (count <= 0) {
+              activeServices.delete(serviceKey);
+            } else {
+              activeServices.set(serviceKey, count);
+            }
+          }
+        })();
+
+        inFlightPromises.add(promise);
+        promise.finally(() => inFlightPromises.delete(promise));
       }
 
-      if (!this.signal.aborted && this.downloadConfig.searchDelay) {
-        await sleep(this.downloadConfig.searchDelay);
+      if (inFlightPromises.size === 0) {
+        break;
       }
+
+      // Wait for at least one in-flight search to finish before re-evaluating
+      await Promise.race(inFlightPromises);
+    }
+
+    if (inFlightPromises.size > 0) {
+      await Promise.all(inFlightPromises);
     }
   }
 
@@ -261,23 +392,34 @@ export class DownloadOrchestrator {
 
   async _alreadyDownloaded(searchName, itemId) {
     if (!this.databaseEnabled) return false;
-    const existing = await DownloadedItem.findOne({
-      where: { searchName, itemId },
-    });
-    return Boolean(existing);
+    try {
+      const existing = await retry(
+        () =>
+          DownloadedItem.findOne({
+            where: { searchName, itemId },
+            attributes: ["id"],
+            raw: true,
+          }),
+        { retries: 5, delay: 50 },
+      );
+      return Boolean(existing);
+    } catch {
+      return false;
+    }
   }
 
   async _recordDownload(searchName, itemId, item, filePath) {
     if (!this.databaseEnabled) return;
-    await DownloadedItem.findOrCreate({
-      where: { searchName, itemId },
-      defaults: {
-        searchName,
-        itemId,
-        title: item.title ?? null,
-        url: item.url ?? null,
-        filePath: filePath ?? null,
-      },
-    });
+    await retry(
+      () =>
+        DownloadedItem.upsert({
+          searchName,
+          itemId,
+          title: item.title ?? null,
+          url: item.url ?? null,
+          filePath: filePath ?? null,
+        }),
+      { retries: 5, delay: 50 },
+    );
   }
 }

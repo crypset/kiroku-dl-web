@@ -6,6 +6,21 @@ export const sequelize = new Sequelize({
   dialect: "sqlite",
   storage: DEFAULT_DB_STORAGE,
   logging: false,
+  pool: {
+    max: 1,
+    idle: Infinity,
+    acquire: 60000,
+  },
+  retry: {
+    match: [/SQLITE_BUSY/],
+    name: "query",
+    max: 10,
+    backoffBase: 100,
+    backoffExponent: 1.5,
+  },
+  dialectOptions: {
+    busyTimeout: 15000,
+  },
 });
 
 export async function initializeDatabase() {
@@ -19,6 +34,14 @@ export async function initializeDatabase() {
 
     await sequelize.authenticate();
     print("Database connection established successfully", "system");
+
+    // Enable WAL (Write-Ahead Logging) and busy_timeout for concurrency across parallel services
+    try {
+      await sequelize.query("PRAGMA journal_mode = WAL;");
+      await sequelize.query("PRAGMA busy_timeout = 15000;");
+    } catch {
+      // Non-critical if pragmas fail
+    }
 
     await sequelize.sync();
     print("Database models synchronized", "system");
