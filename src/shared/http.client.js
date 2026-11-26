@@ -174,6 +174,7 @@ export async function downloadToFile(
   {
     headers,
     signal,
+    timeout,
     expectedSize,
     sha256,
     rejectContentTypes = [/^text\/html/i],
@@ -182,10 +183,13 @@ export async function downloadToFile(
   const partPath = `${filePath}.part`;
   await fs.mkdir(path.dirname(filePath), { recursive: true });
 
+  const resolvedSignal = signal ?? (timeout ? AbortSignal.timeout(timeout) : undefined);
+
   const response = await client.get(url, {
     responseType: "stream",
     headers,
-    signal,
+    timeout,
+    signal: resolvedSignal,
   });
 
   try {

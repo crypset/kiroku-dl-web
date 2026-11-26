@@ -61,11 +61,19 @@ export class KemonoDownloader extends BaseDownloader {
     const isCoomer =
       /coomer/i.test(this.origin) ||
       ["onlyfans", "fansly", "candfans"].includes(this.service || "");
+    this.isCoomer = isCoomer;
+
+    // Normalize defunct legacy Coomer domains to the active mirror
+    let effectiveOrigin = this.origin;
+    if (/coomer\.(party|su|pub)/i.test(this.origin)) {
+      effectiveOrigin = "https://coomer.st";
+    }
+
     const baseMirrors = isCoomer ? COOMER_MIRRORS : KEMONO_MIRRORS;
-    this.mirrors = [...new Set([this.origin, ...baseMirrors])];
+    this.mirrors = [...new Set([effectiveOrigin, ...baseMirrors])];
 
     print(
-      `[Kemono] Initialized mode "${this.mode}" for origin ${this.origin} (service: ${this.service || "all"}, user: ${this.userId || "all"})`,
+      `[Kemono] Initialized mode "${this.mode}" for origin ${this.origin} (service: ${this.service || "all"}, user: ${this.userId || "all"}, coomer: ${isCoomer})`,
       "system",
     );
   }
@@ -190,7 +198,9 @@ export class KemonoDownloader extends BaseDownloader {
         `/${this.service}/user/${this.userId}`,
       );
 
-      const posts = Array.isArray(res.data) ? res.data : [];
+      const posts = Array.isArray(res.data)
+        ? res.data
+        : (Array.isArray(res.data?.posts) ? res.data.posts : []);
       const isLast = posts.length < this.pageSize;
 
       return {
@@ -326,7 +336,10 @@ export class KemonoDownloader extends BaseDownloader {
       const rawAttachments = [...attachmentsMap.values()];
 
       const previews = entry.previews || post.previews || [];
-      const primaryFile = post.file || null;
+      const primaryFile =
+        post.file && (post.file.path || post.file.name)
+          ? post.file
+          : (entry.file && (entry.file.path || entry.file.name) ? entry.file : null);
 
       // Extract all external links from description and comments
       const postContent = post.content || "";
@@ -425,10 +438,15 @@ export class KemonoDownloader extends BaseDownloader {
   async _fetchMirrorPost(service, userId, postId) {
     if (!service || !userId || !postId) return null;
 
-    const mirrorOrigins = ["https://pawchive.pw", "https://pawchive.st"];
+    const candidateMirrors = [
+      ...this.mirrors.filter((m) => m !== this.origin),
+      "https://pawchive.pw",
+      "https://kemono.cr",
+      "https://pawchive.st",
+    ];
+    const mirrorOrigins = [...new Set(candidateMirrors)].filter((m) => m !== this.origin);
 
     for (const origin of mirrorOrigins) {
-      if (origin === this.origin) continue;
       try {
         const url = `${origin}/api/v1/${service}/user/${userId}/post/${postId}`;
         const res = await this.http.get(url, {
@@ -675,7 +693,13 @@ export class KemonoDownloader extends BaseDownloader {
         /\.(jpe?g|png|webp|avif|gif)$/i.test(safeName) ||
         /\.(jpe?g|png|webp|avif|gif)$/i.test(media.path || "");
 
-      // 1. Mirror match from Pawchive / alternate mirror
+      // 1. Direct server node URL from post data (e.g. https://n2.pawchive.pw/data/...)
+      if (media.server && media.path) {
+        candidateUrls.push(`${media.server}/data${media.path}?f=${encodeURIComponent(rawName)}`);
+        candidateUrls.push(`${media.server}${media.path}?f=${encodeURIComponent(rawName)}`);
+      }
+
+      // 2. Mirror match from Pawchive / alternate mirror
       const mirrorMatch = findMirrorMatch(media.name, media.path);
       if (mirrorMatch) {
         if (mirrorMatch.temp_url) {
@@ -689,7 +713,7 @@ export class KemonoDownloader extends BaseDownloader {
         }
       }
 
-      // 2. Pawchive storage nodes across n1-n4
+      // 3. Pawchive storage nodes across n1-n4
       if (media.path) {
         const pawchivePath = media.path.startsWith("/2")
           ? media.path
@@ -704,17 +728,24 @@ export class KemonoDownloader extends BaseDownloader {
         }
       }
 
-      // 3. Primary server node URL (e.g. https://n3.kemono.cr/data/...)
-      if (media.server && media.path) {
-        candidateUrls.push(`${media.server}/data${media.path}?f=${encodeURIComponent(rawName)}`);
+      // 4. Coomer storage nodes across n1-n4 (if on Coomer)
+      if (this.isCoomer && media.path) {
+        for (const node of [
+          "https://n1.coomer.st",
+          "https://n2.coomer.st",
+          "https://n3.coomer.st",
+          "https://n4.coomer.st",
+        ]) {
+          candidateUrls.push(`${node}/data${media.path}?f=${encodeURIComponent(rawName)}`);
+        }
       }
 
-      // 4. Origin URL (e.g. https://kemono.cr/data/...)
+      // 5. Origin URL (e.g. https://kemono.cr/data/... or https://coomer.st/data/...)
       if (media.path) {
         candidateUrls.push(`${this.origin}/data${media.path}?f=${encodeURIComponent(rawName)}`);
       }
 
-      // 5. Alternate mirror origins
+      // 6. Alternate mirror origins
       if (media.path) {
         for (const m of this.mirrors) {
           if (m !== this.origin) {
@@ -723,10 +754,15 @@ export class KemonoDownloader extends BaseDownloader {
         }
       }
 
-      // 6. Fallback thumbnail URL for images
+      // 7. Fallback thumbnail URL for images
       if (isImage && this.preferThumbnailsOnTimeout && media.path) {
         candidateUrls.push(`${this.origin}/thumbnail/data${media.path}`);
-        candidateUrls.push(`https://kemono.cr/thumbnail/data${media.path}`);
+        if (this.isCoomer) {
+          candidateUrls.push(`https://img.coomer.st/thumbnail/data${media.path}`);
+          candidateUrls.push(`https://coomer.st/thumbnail/data${media.path}`);
+        } else {
+          candidateUrls.push(`https://kemono.cr/thumbnail/data${media.path}`);
+        }
         candidateUrls.push(`https://pawchive.pw/thumbnail/data${media.path}`);
       }
 
@@ -738,7 +774,9 @@ export class KemonoDownloader extends BaseDownloader {
 
       for (const dlUrl of uniqueCandidates) {
         try {
-          const timeout = dlUrl.includes("/thumbnail/") ? 15000 : fileTimeout;
+          const timeout = dlUrl.includes("/thumbnail/")
+            ? 15000
+            : (isImage ? 8000 : fileTimeout);
           await this.downloadToFile(dlUrl, destPath, {
             headers: this._fileHeaders(item.url),
             timeout,

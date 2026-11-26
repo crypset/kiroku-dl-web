@@ -170,6 +170,43 @@
       "skipDownloaded": true
     },
     {
+      "name": "pawchive-creator-dab",
+      "url": "https://pawchive.pw/patreon/user/73991224",
+      "group": "kemono",
+      "skipDownloaded": true,
+      "options": {
+        "maxPages": 2,
+        "downloadAttachments": true,
+        "downloadImages": true
+      }
+    },
+    {
+      "name": "coomer-creator-onlyfans",
+      "url": "https://coomer.st/onlyfans/user/hotcurvyjasmine",
+      "group": "coomer",
+      "skipDownloaded": true,
+      "options": {
+        "maxPages": 2,
+        "downloadAttachments": true,
+        "downloadImages": true
+      }
+    },
+    {
+      "name": "coomer-single-post",
+      "url": "https://coomer.st/onlyfans/user/hotcurvyjasmine/post/2037748208",
+      "group": "coomer",
+      "skipDownloaded": true
+    },
+    {
+      "name": "coomer-search-posts",
+      "url": "https://coomer.st/posts?q=jasmine",
+      "group": "coomer",
+      "skipDownloaded": true,
+      "options": {
+        "maxPages": 1
+      }
+    },
+    {
       "name": "sefan-single-game",
       "url": "https://sefan.ru/loads/my.php?id=19904&style=2&lan=en",
       "group": "j2me",

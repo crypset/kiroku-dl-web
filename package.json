@@ -1,6 +1,6 @@
 {
   "name": "kiroku-dl-web",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "",
   "main": "src/index.js",
   "type": "module",
@@ -26,7 +26,8 @@
     "series40",
     "gamesmob",
     "setom",
-    "j2me"
+    "j2me",
+    "mmdarchive"
   ],
   "author": "Seth The White (crypset)",
   "license": "GPL-3.0-only",
